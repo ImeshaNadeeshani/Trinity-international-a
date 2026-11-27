@@ -35,6 +35,8 @@
 .portal-student-process .portal-profile-rows dd{font-size:16px;line-height:1.5;letter-spacing:0}
 /* Checklist and upload guidance. */
 .student-document-layout{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px;align-items:start}
+.required-documents-page .required-documents-submit{justify-content:center;margin-top:24px}
+.required-documents-page .required-documents-submit>button{flex:0 1 auto}
 .student-document-list article{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid #e5eee8;flex-wrap:wrap}
 .student-document-list article strong{font-size:13px;flex:1;min-width:130px}
 .student-document-icon{display:grid;place-items:center;width:35px;height:35px;background:#edf8f1;border-radius:9px;color:#146443}

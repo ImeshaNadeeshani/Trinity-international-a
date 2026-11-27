@@ -8,7 +8,7 @@ import { downloadPrivateFile } from '../../lib/privateFiles'
 import ManagementApprovalMessage from './ManagementApprovalMessage'
 import { agreementLabel } from '../../lib/portalLabels'
 
-export default function AgreementWorkspace({ agreements, profile, onChanged, management = false, reviewAll = false, people = [], approvalLetters = [], approvalMessages = [], onContinue }) {
+export default function AgreementWorkspace({ agreements, profile, onChanged, management = false, reviewAll = false, requestedStaffAgreement = '', people = [], approvalLetters = [], approvalMessages = [], onContinue }) {
   const [params,setParams]=useSearchParams()
   const requestedApplication=params.get('application')
   const requestedAgreement=params.get('agreement')
@@ -20,7 +20,11 @@ export default function AgreementWorkspace({ agreements, profile, onChanged, man
   const canvas = useRef(null), previous = useRef(null)
   const autoOpened = useRef(false)
   useEffect(() => {
-    if(management)return
+    if(management){
+      const requested=agreements.find(a=>a.id===requestedStaffAgreement && a.workflow_version===2 && a.status!=='voided')
+      if(requested && autoOpened.current!==requested.id){autoOpened.current=requested.id;review(requested)}
+      return
+    }
     const requested=agreements.find(a=>a.id===requestedAgreement)
     if(requested){if(autoOpened.current===requested.id)return;autoOpened.current=requested.id;review(requested);return}
     if(autoOpened.current)return
@@ -30,7 +34,7 @@ export default function AgreementWorkspace({ agreements, profile, onChanged, man
     review(latest)
   // Open once when the student's agreements arrive; manual selection remains available.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agreements, management, requestedAgreement])
+  }, [agreements, management, requestedAgreement, requestedStaffAgreement])
   const approvals = [...approvalLetters, ...approvalMessages.map(item=>({id:item.id,application_id:item.approved_application_id}))].filter((item,index,list)=>list.findIndex(row=>row.application_id===item.application_id)===index)
   const eligible = management ? agreements.filter(a => a.workflow_version === 2 && (reviewAll ? a.status !== 'voided' : a.status === 'awaiting_head_signature')) : agreements
   const canSign = selected?.workflow_version === 2 && (management ? ['head','delegate','signatory'].includes(profile.role) && selected.status === 'awaiting_head_signature' : selected.student_id === profile.id && selected.status === 'awaiting_student_signature')
